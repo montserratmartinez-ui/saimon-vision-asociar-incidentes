@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark" data-ui="vision-actual">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CAD · SAIMON</title>
+<meta name="description" content="Saimon Vision con su UI actual: vista CAD con el flujo para asociar incidentes.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- Tipografía de Vision en producción: Archivo (UI) + Geist Mono (datos) -->
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/vision-actual.css">
+</head>
+<body>
+
+<!-- ══════════ ÍCONOS (sprite, trazo tipo Lucide como Vision) ══════════ -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-panel" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M14 10l2 2-2 2"/></symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M6 9a6 6 0 0 1 12 0c0 7 3 7 3 9H3c0-2 3-2 3-9Z"/><path d="M10 21a2 2 0 0 0 4 0"/></symbol>
+    <symbol id="i-bolt" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3 2 20h20L12 3Z"/><path d="M12 10v4M12 17v.5"/></symbol>
+    <symbol id="i-map" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3V6Z"/><path d="M9 3v15M15 6v15"/></symbol>
+    <symbol id="i-plate" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 12h10"/></symbol>
+    <symbol id="i-gate" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 21V9l5 3V9l5 3V9l5 3v9H3Z"/><path d="M7 17h.5M12 17h.5M17 17h.5"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="6" height="6" rx="1"/><path d="M13 6h8M13 9h5M3 15h18M3 19h12"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></symbol>
+    <symbol id="i-history" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3c.5 4.5 2.5 6.5 7 7-4.5.5-6.5 2.5-7 7-.5-4.5-2.5-6.5-7-7 4.5-.5 6.5-2.5 7-7Z"/></symbol>
+    <symbol id="i-pulse" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 12 6a5.5 5.5 0 0 0-10 2.5c0 2.3 1.5 4 3 5.5l7 7Z"/><path d="M3.5 12h4l1.5-3 3 6 1.5-3h7"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 3v18h18"/><path d="M7 15v3M12 10v8M17 6v12"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3.5"/><path d="M12 2.75v1.75m0 15v1.75M2.75 12h1.75m15 0h1.75M5.4 5.4l1.25 1.25m10.7 10.7 1.25 1.25m0-13.2-1.25 1.25M6.65 17.35 5.4 18.6"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="10" r="3"/><path d="M6.5 18.5a6.5 6.5 0 0 1 11 0"/></symbol>
+    <symbol id="i-cam" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="2.5" y="6.5" width="13" height="11" rx="2"/><path d="m15.5 10.5 6-3.5v10l-6-3.5"/></symbol>
+    <symbol id="i-filter" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 5h16M7 12h10M10 19h4"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M6 13l6 6 6-6"/></symbol>
+    <symbol id="i-up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m5 12.5 4.5 4.5L19 7"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 21s7-6.2 7-11.5a7 7 0 0 0-14 0C5 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5"/></symbol>
+    <symbol id="i-sync" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 12a8 8 0 0 1 13.7-5.7L20 8.5"/><path d="M20 4v4.5h-4.5"/><path d="M20 12a8 8 0 0 1-13.7 5.7L4 15.5"/><path d="M4 20v-4.5h4.5"/></symbol>
+    <symbol id="i-out" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></symbol>
+  </defs>
+</svg>
+
+<div class="app">
+
+  <!-- ══════════ ENCABEZADO (igual al de Vision) ══════════ -->
+  <header class="topbar">
+    <img class="topbar__logo topbar__logo--dark" src="assets/LOGO-BLANCO.png" alt="SAIMON" width="92" height="22">
+    <img class="topbar__logo topbar__logo--light" src="assets/LOGO-AZUL.png" alt="SAIMON" width="92" height="22">
+    <span class="topbar__sep" aria-hidden="true"></span>
+    <h1 class="topbar__title">CAD</h1>
+    <label class="search">
+      <svg aria-hidden="true"><use href="#i-search"/></svg>
+      <span class="sr-only">Buscar o ir a sección</span>
+      <input type="search" placeholder="Buscar / Ir a sección…">
+      <kbd>⌘K</kbd>
+    </label>
+    <div class="topbar__end">
+      <span class="live"><i aria-hidden="true"></i>En vivo</span>
+      <span class="mono muted">25.3 ev/s</span>
+      <span class="mono"><b>20:21:41</b> <span class="muted">CDMX</span></span>
+      <span class="muted">ES</span>
+      <button class="icon-btn" type="button" id="theme-btn" aria-label="Cambiar a tema claro" aria-pressed="false"><svg aria-hidden="true"><use href="#i-sun"/></svg></button>
+      <button class="icon-btn" type="button" aria-label="Cuenta"><svg aria-hidden="true"><use href="#i-user"/></svg></button>
+    </div>
+  </header>
+
+  <!-- ══════════ BARRA DE ÍCONOS (misma IA que Vision) ══════════ -->
+  <nav class="rail" aria-label="Secciones de Vision">
+    <button class="rail__link" type="button" aria-label="Expandir menú"><svg aria-hidden="true"><use href="#i-panel"/></svg></button>
+    <span class="rail__sep" aria-hidden="true"></span>
+    <button class="rail__link" type="button" aria-label="Video wall"><svg aria-hidden="true"><use href="#i-grid"/></svg></button>
+    <button class="rail__link" type="button" aria-label="Alarmas"><svg aria-hidden="true"><use href="#i-bell"/></svg><span class="rail__badge">2</span></button>
+    <button class="rail__link" type="button" aria-label="Eventos"><svg aria-hidden="true"><use href="#i-bolt"/></svg></button>
+    <button class="rail__link" type="button" aria-label="CAD" aria-current="page"><svg aria-hidden="true"><use href="#i-alert"/></svg></button>
+    <button class="rail__link" type="button" aria-label="Mapa"><svg aria-hidden="true"><use href="#i-map"/></svg></button>
+    <span class="rail__sep" aria-hidden="true"></span>
+    <button class="rail__link" type="button" aria-label="Eventos LPR"><svg aria-hidden="true"><use href="#i-plate"/></svg></button>
+    <button class="rail__link" type="button" aria-label="Mapa de placas"><svg aria-hidden="true"><use href="#i-gate"/></svg></button>
+    <button class="rail__link" type="button" aria-label="Listas"><svg aria-hidden="true"><use href="#i-list"/></svg></button>
+    <span class="rail__sep" aria-hidden="true"></span>
+    <button class="rail__link" type="button" aria-label="Búsqueda"><svg aria-hidden="true"><use href="#i-search"/></svg></button>
+    <button class="rail__link" type="button" aria-label="Historial por cámara"><svg aria-hidden="true"><use href="#i-history"/></svg></button>
+    <button class="rail__link" type="button" aria-label="Copilot"><svg aria-hidden="true"><use href="#i-spark"/></svg></button>
+    <span class="rail__end" aria-hidden="true"></span>
+    <button class="rail__link" type="button" aria-label="Salud"><svg aria-hidden="true"><use href="#i-pulse"/></svg></button>
+    <button class="rail__link" type="button" aria-label="Analítica"><svg aria-hidden="true"><use href="#i-chart"/></svg></button>
+  </nav>
+
+  <!-- ══════════ VISTA · CAD ══════════ -->
+  <main class="view" aria-labelledby="cad-title">
+    <header class="page-head">
+      <h2 class="page-head__title" id="cad-title">CAD</h2>
+      <span class="page-head__count mono" id="cad-count">8 de 8 incidentes</span>
+      <span class="sync" id="cad-sync"><svg aria-hidden="true"><use href="#i-sync"/></svg>Sincronizado con CAD</span>
+      <div class="page-head__end">
+        <label class="filter">
+          <svg aria-hidden="true"><use href="#i-cam"/></svg>
+          <span class="sr-only">Cámara</span>
+          <select><option>CÁMARA (TODAS)</option></select>
+        </label>
+        <label class="filter">
+          <svg aria-hidden="true"><use href="#i-filter"/></svg>
+          <span class="sr-only">Tipo</span>
+          <select><option>TIPO (TODOS)</option></select>
+        </label>
+      </div>
+    </header>
+
+    <!-- NUEVO · aviso de posibles duplicados -->
+    <aside class="notice" id="dup-banner" hidden aria-live="polite">
+      <svg aria-hidden="true"><use href="#i-link"/></svg>
+      <p><b id="dup-count">3 incidentes parecen el mismo evento</b> — mismo tipo, a menos de 500 m y 60 min. Asócialos para que despacho los atienda como uno solo.</p>
+      <button class="vbtn vbtn--primary vbtn--sm" type="button" id="dup-review">Revisar</button>
+    </aside>
+
+    <div class="table-wrap">
+      <table class="table">
+        <thead>
+          <tr>
+            <th scope="col">Foto</th><th scope="col">Folio CAD</th><th scope="col">Ubicación</th>
+            <th scope="col">Fecha · cámara</th><th scope="col">Estado</th><th scope="col">Tipo · descripción</th>
+            <th scope="col">Marcado por</th>
+            <th scope="col" class="is-new">Asociación</th>
+            <th scope="col"><span class="sr-only">Acciones</span></th>
+          </tr>
+        </thead>
+        <!-- Filas generadas por js/vision-asociar.js desde js/asociaciones.js -->
+        <tbody id="cad-rows"></tbody>
+      </table>
+    </div>
+  </main>
+
+  <!-- ══════════════════════════════════════════════════════
+       PANEL LATERAL · ASOCIAR INCIDENTES
+       Mismo patrón que "Reportar incidente a CAD": panel a la
+       derecha, etiquetas en mayúsculas, acción principal abajo.
+       ══════════════════════════════════════════════════════ -->
+  <dialog class="drawer" id="assoc" aria-labelledby="assoc-heading">
+    <form method="dialog" class="drawer__frame">
+      <header class="drawer__head">
+        <h2 class="drawer__title" id="assoc-heading">Asociar incidentes</h2>
+        <a class="drawer__link" href="cad-despacho.html" target="cad-despacho">Ver en CAD <svg aria-hidden="true"><use href="#i-out"/></svg></a>
+        <button class="icon-btn" type="button" data-close aria-label="Cerrar"><svg aria-hidden="true"><use href="#i-x"/></svg></button>
+      </header>
+
+      <div class="drawer__body">
+        <!-- Folio principal (misma tarjeta que "Incidente creado") -->
+        <section class="folio-card" aria-label="Folio principal">
+          <p class="label">Folio principal</p>
+          <p class="folio-card__folio mono" id="assoc-folio">SGRT2600008320</p>
+          <p class="folio-card__type" id="assoc-type">VEHICULO A EXCESO DE VELOCIDAD</p>
+          <ul class="folio-card__meta">
+            <li><svg aria-hidden="true"><use href="#i-pin"/></svg><span id="assoc-dir">Av. Revolución…</span></li>
+            <li class="mono" id="assoc-coords">20.668786, -103.342179</li>
+            <li><svg aria-hidden="true"><use href="#i-cam"/></svg><span id="assoc-cam">Cámara</span></li>
+          </ul>
+        </section>
+
+        <!-- Similares -->
+        <section class="field" aria-labelledby="assoc-sim-title">
+          <div class="field__head">
+            <h3 class="label" id="assoc-sim-title">Incidentes similares</h3>
+            <span class="count mono" id="assoc-sim-count">0</span>
+            <div class="seg" role="group" aria-label="Filtro de similitud" id="assoc-filter">
+              <button type="button" data-filter="sugeridos" aria-pressed="true">Sugeridos</button>
+              <button type="button" data-filter="todos" aria-pressed="false">Todos</button>
+            </div>
+          </div>
+          <label class="input input--search">
+            <svg aria-hidden="true"><use href="#i-search"/></svg>
+            <span class="sr-only">Buscar por folio, tipo o dirección</span>
+            <input type="search" id="assoc-q" placeholder="Buscar por folio, tipo o dirección">
+          </label>
+          <ul class="assoc-list" id="assoc-sim" aria-label="Incidentes similares disponibles"></ul>
+        </section>
+
+        <!-- Mover selección -->
+        <div class="mover" role="group" aria-label="Mover selección">
+          <button class="vbtn vbtn--primary mover__add" type="button" id="assoc-add" disabled><svg aria-hidden="true"><use href="#i-down"/></svg>Asociar seleccionados</button>
+          <button class="vbtn vbtn--danger mover__remove" type="button" id="assoc-remove" disabled><svg aria-hidden="true"><use href="#i-up"/></svg>Quitar</button>
+        </div>
+
+        <!-- Asociados: contenedor azul para distinguir lo ya vinculado -->
+        <section class="field field--linked" aria-labelledby="assoc-on-title">
+          <div class="field__head">
+            <svg class="field__icon" aria-hidden="true"><use href="#i-link"/></svg>
+            <h3 class="label" id="assoc-on-title">Asociados a este folio</h3>
+            <span class="count mono" id="assoc-on-count">0</span>
+          </div>
+          <ul class="assoc-list assoc-list--on" id="assoc-on" aria-label="Incidentes asociados"></ul>
+        </section>
+      </div>
+
+      <footer class="drawer__foot">
+        <p class="drawer__note" id="assoc-diff">Selecciona un incidente y usa las flechas, o haz doble clic.</p>
+        <button class="vbtn vbtn--primary vbtn--block" type="button" id="assoc-save" disabled><svg aria-hidden="true"><use href="#i-check"/></svg>Guardar y sincronizar</button>
+        <button class="vbtn vbtn--ghost vbtn--block" type="button" data-close>Cancelar</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <div class="toasts" id="toasts" role="status" aria-live="polite"></div>
+</div>
+
+<p class="placeholder-note">Maqueta · Datos, folios y ubicaciones ilustrativos</p>
+
+<script src="js/asociaciones.js"></script>
+<script src="js/vision-asociar.js"></script>
+<script>
+  /* Tema claro / oscuro, como el botón de Vision */
+  (function () {
+    const root = document.documentElement, btn = document.getElementById("theme-btn");
+    btn.addEventListener("click", () => {
+      const light = root.dataset.theme !== "light";
+      root.dataset.theme = light ? "light" : "dark";
+      btn.setAttribute("aria-pressed", String(light));
+      btn.setAttribute("aria-label", light ? "Cambiar a tema oscuro" : "Cambiar a tema claro");
+    });
+  })();
+</script>
+</body>
+</html>

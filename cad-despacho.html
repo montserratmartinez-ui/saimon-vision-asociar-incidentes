@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Despacho · CAD Saimon</title>
+<meta name="description" content="Vista de despacho de CAD Saimon que refleja en vivo las asociaciones de incidentes hechas en Saimon Vision.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/tokens.css">
+<!-- Reutiliza el UI kit de la maqueta de Vision (botones, estado, panel, búsqueda) -->
+<link rel="stylesheet" href="css/vision-nexus.css">
+<link rel="stylesheet" href="css/cad-despacho.css">
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 21s7-6.2 7-11.5a7 7 0 0 0-14 0C5 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2Z"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m5 12.5 4.5 4.5L19 7"/></symbol>
+    <symbol id="i-sync" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 12a8 8 0 0 1 13.7-5.7L20 8.5"/><path d="M20 4v4.5h-4.5"/><path d="M20 12a8 8 0 0 1-13.7 5.7L4 15.5"/><path d="M4 20v-4.5h4.5"/></symbol>
+    <symbol id="i-out" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></symbol>
+  </defs>
+</svg>
+
+<div class="cad">
+  <!-- ══════════ ENCABEZADO ══════════ -->
+  <header class="topbar">
+    <img class="topbar__logo topbar__logo--dark" src="assets/LOGO-BLANCO.png" alt="Saimon" width="96" height="24">
+    <img class="topbar__logo topbar__logo--light" src="assets/LOGO-AZUL.png" alt="Saimon" width="96" height="24">
+    <span class="topbar__product">CAD</span>
+    <span class="topbar__sep" aria-hidden="true"></span>
+    <h1 class="topbar__title">Despacho</h1>
+    <div class="topbar__end">
+      <span class="live"><i class="live__pip" aria-hidden="true"></i>Enlace con Saimon Vision</span>
+      <span class="topbar__meta">Despachador SGRT · Sector SEGURITECH</span>
+      <a class="btn btn--ghost btn--sm" href="vision-actual.html" target="saimon-vision"><svg aria-hidden="true"><use href="#i-out"/></svg>Abrir Saimon Vision</a>
+      <span class="avatar" aria-label="Despachador MO">MO</span>
+    </div>
+  </header>
+
+  <!-- ══════════ TABLERO DE INCIDENTES ══════════ -->
+  <main class="cad__main">
+    <section class="panel board" aria-labelledby="board-title">
+      <header class="board__head">
+        <h2 class="panel__title" id="board-title">Incidentes</h2>
+        <nav class="seg" aria-label="Bandeja">
+          <button class="seg__btn" type="button" aria-pressed="true">Despachados</button>
+          <button class="seg__btn" type="button" aria-pressed="false">Abiertos</button>
+          <button class="seg__btn" type="button" aria-pressed="false">Cerrados</button>
+        </nav>
+        <p class="board__legend">
+          <span><i class="legend legend--group" aria-hidden="true"></i>Principal con asociados</span>
+          <span><i class="legend legend--child" aria-hidden="true"></i>Asociado</span>
+        </p>
+        <label class="search board__search">
+          <svg aria-hidden="true"><use href="#i-search"/></svg>
+          <span class="sr-only">Buscar folio</span>
+          <input type="search" id="board-q" placeholder="Busca una opción…">
+        </label>
+      </header>
+      <!-- Tarjetas generadas por js/cad-despacho.js -->
+      <div class="board__grid" id="board"></div>
+    </section>
+
+    <!-- ══════════ BITÁCORA DE ASOCIACIONES ══════════ -->
+    <aside class="panel log" aria-labelledby="log-title">
+      <header class="panel__head">
+        <h2 class="panel__title" id="log-title">Bitácora de asociaciones</h2>
+      </header>
+      <div class="panel__body">
+        <p class="log__hint"><svg aria-hidden="true"><use href="#i-sync"/></svg>Solo consulta. Las asociaciones se gestionan en Saimon Vision y llegan aquí sin recargar.</p>
+      </div>
+      <ol class="log__list panel__body panel__body--scroll" id="log"></ol>
+    </aside>
+  </main>
+</div>
+
+<div class="toasts" id="toasts" role="status" aria-live="polite"></div>
+<p class="placeholder-note">Maqueta conceptual · Datos, folios y ubicaciones ilustrativos</p>
+
+<script src="js/asociaciones.js"></script>
+<script src="js/cad-despacho.js"></script>
+</body>
+</html>

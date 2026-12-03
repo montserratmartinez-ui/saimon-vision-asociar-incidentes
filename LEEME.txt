@@ -1,0 +1,12 @@
+Saimon Vision · Asociar incidentes (maqueta, UI actual de Vision)
+Mejora INNOVA-183091
+
+Cómo verla
+- Abrir vision-actual.html con un servidor HTTP (por ejemplo, Live Server en VS Code,
+  o "python -m http.server" en esta carpeta y abrir http://localhost:8000/vision-actual.html).
+  Con doble clic (file://) algunos navegadores no guardan el estado de la demo.
+- Para reiniciar la demo: agregar ?reset a la dirección (vision-actual.html?reset).
+- cad-despacho.html es un espejo de solo lectura para ver que la asociación se refleja
+  (enlace "Ver en CAD"). Su estilo no es el de CAD Saimon.
+
+Datos, folios, direcciones e imágenes son ilustrativos.
