@@ -42,7 +42,10 @@
     <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m5 12.5 4.5 4.5L19 7"/></symbol>
     <symbol id="i-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 21s7-6.2 7-11.5a7 7 0 0 0-14 0C5 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5"/></symbol>
     <symbol id="i-sync" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 12a8 8 0 0 1 13.7-5.7L20 8.5"/><path d="M20 4v4.5h-4.5"/><path d="M20 12a8 8 0 0 1-13.7 5.7L4 15.5"/><path d="M4 20v-4.5h4.5"/></symbol>
-    <symbol id="i-out" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-warn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5v.5"/></symbol>
+    <symbol id="i-out"viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></symbol>
   </defs>
 </svg>
 
@@ -112,11 +115,24 @@
       </div>
     </header>
 
-    <!-- NUEVO · aviso de posibles duplicados -->
-    <aside class="notice" id="dup-banner" hidden aria-live="polite">
-      <svg aria-hidden="true"><use href="#i-link"/></svg>
-      <p><b id="dup-count">3 incidentes parecen el mismo evento</b> — mismo tipo, a menos de 500 m y 60 min. Asócialos para que despacho los atienda como uno solo.</p>
-      <button class="vbtn vbtn--primary vbtn--sm" type="button" id="dup-review">Revisar</button>
+    <!-- NUEVO · sugerencia de incidentes relacionados (Listas, solo Vision).
+         Se calcula al entrar a la pestaña CAD y se recalcula cada 5 min. -->
+    <aside class="notice" id="rel-banner" hidden aria-live="polite">
+      <svg aria-hidden="true"><use href="#i-list"/></svg>
+      <div class="notice__text">
+        <p><b id="rel-count">3 incidentes pueden estar relacionados</b> — <span id="rel-why">mismo tipo en 5 min</span></p>
+        <p class="notice__sub" id="rel-at">Calculado al entrar a CAD · 20:21:41</p>
+      </div>
+      <label class="notice__window">
+        <span>Ventana</span>
+        <select id="rel-window" aria-label="Ventana de tiempo para sugerir relacionados">
+          <option value="5" selected>5 min</option>
+          <option value="10">10 min</option>
+          <option value="15">15 min</option>
+          <option value="30">30 min</option>
+        </select>
+      </label>
+      <button class="vbtn vbtn--primary vbtn--sm" type="button" id="rel-review">Revisar</button>
     </aside>
 
     <div class="table-wrap">
@@ -126,7 +142,7 @@
             <th scope="col">Foto</th><th scope="col">Folio CAD</th><th scope="col">Ubicación</th>
             <th scope="col">Fecha · cámara</th><th scope="col">Estado</th><th scope="col">Tipo · descripción</th>
             <th scope="col">Marcado por</th>
-            <th scope="col" class="is-new">Asociación</th>
+            <th scope="col" class="is-new">Asociación · lista</th>
             <th scope="col"><span class="sr-only">Acciones</span></th>
           </tr>
         </thead>
@@ -162,28 +178,33 @@
           </ul>
         </section>
 
-        <!-- Similares -->
+        <!-- Candidatos: solo folios de Vision que cumplen las reglas de CAD -->
         <section class="field" aria-labelledby="assoc-sim-title">
           <div class="field__head">
-            <h3 class="label" id="assoc-sim-title">Incidentes similares</h3>
+            <h3 class="label" id="assoc-sim-title">Folios que puedes asociar</h3>
             <span class="count mono" id="assoc-sim-count">0</span>
-            <div class="seg" role="group" aria-label="Filtro de similitud" id="assoc-filter">
-              <button type="button" data-filter="sugeridos" aria-pressed="true">Sugeridos</button>
-              <button type="button" data-filter="todos" aria-pressed="false">Todos</button>
-            </div>
           </div>
+          <details class="rules">
+            <summary>Folios de Saimon Vision que cumplen las reglas de asociación de CAD</summary>
+            <ul>
+              <li>Estatus <span class="mono">DISPATCHING</span> (despachando).</li>
+              <li>Creado después del folio principal y dentro de la ventana configurada en CAD (<span class="mono" id="assoc-range">24 h</span>).</li>
+              <li>Corporación en común con el principal (o la regla de municipio/tipo, si está activa en CAD).</li>
+              <li>No es principal ni secundario de otra asociación.</li>
+              <li>Después aplican la geocerca del principal y el alcance de tu perfil.</li>
+            </ul>
+          </details>
           <label class="input input--search">
             <svg aria-hidden="true"><use href="#i-search"/></svg>
             <span class="sr-only">Buscar por folio, tipo o dirección</span>
             <input type="search" id="assoc-q" placeholder="Buscar por folio, tipo o dirección">
           </label>
-          <ul class="assoc-list" id="assoc-sim" aria-label="Incidentes similares disponibles"></ul>
+          <ul class="assoc-list" id="assoc-sim" aria-label="Folios que puedes asociar"></ul>
         </section>
 
-        <!-- Mover selección -->
-        <div class="mover" role="group" aria-label="Mover selección">
-          <button class="vbtn vbtn--primary mover__add" type="button" id="assoc-add" disabled><svg aria-hidden="true"><use href="#i-down"/></svg>Asociar seleccionados</button>
-          <button class="vbtn vbtn--danger mover__remove" type="button" id="assoc-remove" disabled><svg aria-hidden="true"><use href="#i-up"/></svg>Quitar</button>
+        <!-- Agrupar la selección (todavía no se envía a CAD) -->
+        <div class="mover mover--single">
+          <button class="vbtn vbtn--primary mover__add" type="button" id="assoc-add" disabled><svg aria-hidden="true"><use href="#i-down"/></svg>Agregar a la asociación</button>
         </div>
 
         <!-- Asociados: contenedor azul para distinguir lo ya vinculado -->
@@ -194,12 +215,57 @@
             <span class="count mono" id="assoc-on-count">0</span>
           </div>
           <ul class="assoc-list assoc-list--on" id="assoc-on" aria-label="Incidentes asociados"></ul>
+          <p class="field__note">Para desasociar un folio, hazlo desde CAD Saimon.</p>
         </section>
       </div>
 
       <footer class="drawer__foot">
-        <p class="drawer__note" id="assoc-diff">Selecciona un incidente y usa las flechas, o haz doble clic.</p>
-        <button class="vbtn vbtn--primary vbtn--block" type="button" id="assoc-save" disabled><svg aria-hidden="true"><use href="#i-check"/></svg>Guardar y sincronizar</button>
+        <p class="drawer__note" id="assoc-diff">Selecciona folios y pulsa Agregar a la asociación.</p>
+        <button class="vbtn vbtn--primary vbtn--block" type="button" id="assoc-save" disabled><svg aria-hidden="true"><use href="#i-link"/></svg><span>Asociar</span></button>
+        <button class="vbtn vbtn--ghost vbtn--block" type="button" data-close>Cancelar</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <!-- ══════════════════════════════════════════════════════
+       PANEL LATERAL · AGREGAR A LISTA (solo Saimon Vision)
+       Agrupa incidentes relacionados sin crear asociación en CAD.
+       ══════════════════════════════════════════════════════ -->
+  <dialog class="drawer" id="lista" aria-labelledby="lista-heading">
+    <form method="dialog" class="drawer__frame">
+      <header class="drawer__head">
+        <h2 class="drawer__title" id="lista-heading">Agregar a lista</h2>
+        <button class="icon-btn" type="button" data-close aria-label="Cerrar"><svg aria-hidden="true"><use href="#i-x"/></svg></button>
+      </header>
+
+      <div class="drawer__body">
+        <p class="hint"><svg aria-hidden="true"><use href="#i-list"/></svg>Las listas agrupan incidentes relacionados dentro de Saimon Vision. No crean ni modifican asociaciones en CAD.</p>
+
+        <section class="field" aria-labelledby="lista-inc-title">
+          <div class="field__head">
+            <h3 class="label" id="lista-inc-title">Incidentes</h3>
+            <span class="count mono" id="lista-inc-count">0</span>
+          </div>
+          <p class="field__sub" id="lista-inc-why"></p>
+          <ul class="assoc-list" id="lista-inc" aria-label="Incidentes a agregar"></ul>
+        </section>
+
+        <fieldset class="field list-pick">
+          <legend class="label">Lista</legend>
+          <div class="list-pick__options" id="lista-options"></div>
+          <label class="list-opt list-opt--new">
+            <input type="radio" name="lista" value="__new">
+            <span class="list-opt__main">
+              <span class="list-opt__name">Crear lista nueva</span>
+              <span class="input"><input type="text" id="lista-name" placeholder="Nombre de la lista" aria-label="Nombre de la lista nueva"></span>
+            </span>
+          </label>
+        </fieldset>
+      </div>
+
+      <footer class="drawer__foot">
+        <p class="drawer__note" id="lista-diff">Elige incidentes y una lista.</p>
+        <button class="vbtn vbtn--primary vbtn--block" type="button" id="lista-save" disabled><svg aria-hidden="true"><use href="#i-list"/></svg>Agregar a la lista</button>
         <button class="vbtn vbtn--ghost vbtn--block" type="button" data-close>Cancelar</button>
       </footer>
     </form>
@@ -211,7 +277,7 @@
 <p class="placeholder-note">Maqueta · Datos, folios y ubicaciones ilustrativos</p>
 
 <script src="js/asociaciones.js"></script>
-<script src="js/vision-asociar.js"></script>
+<script src="js/vision-actual.js"></script>
 <script>
   /* Tema claro / oscuro, como el botón de Vision */
   (function () {

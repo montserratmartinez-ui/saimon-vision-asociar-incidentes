@@ -23,27 +23,44 @@
 (function () {
   const KEY = "saimon.asociaciones.v1";
 
-  /* — Incidentes enviados al CAD (mismos folios que la grabación) — */
+  /* — Incidentes generados desde Saimon Vision y enviados al CAD —
+     estado "despachado" = DISPATCHING en CAD.
+     corporaciones: asignadas en CAD (regla "corporación en común").
+     unidades: true si el folio tiene una misión activa; Vision no lo sabe
+     de antemano y CAD rechaza la asociación al validarla. */
   const INCIDENTS = [
-    { folio: "SGRT2600008320", emergencia: "01a239b4-945b-70b8-a2c1", tipo: "Vehículo a exceso de velocidad", desc: "Infracción vial", camara: "Calz. Revolución y 28 de Enero · 4007", dir: "Av. Revolución, San Juan de Dios II, Guadalajara", lat: 20.668786, lng: -103.342179, ts: "2026-12-02T20:21:04", thumb: "assets/cam-0412.png", estado: "creado", prioridad: "media" },
-    { folio: "SGRT2600008319", emergencia: "01a239b2-82d5-7737-b0e4", tipo: "Vehículo a exceso de velocidad", desc: "Se detecta infracción vial", camara: "Calz. Revolución y 28 de Enero · 4007", dir: "Av. Revolución, San Juan de Dios II, Guadalajara", lat: 20.668786, lng: -103.342179, ts: "2026-12-02T20:18:48", thumb: "assets/cam-0412.png", estado: "despachado", prioridad: "media" },
-    { folio: "SGRT2600008318", emergencia: "01a2399f-1c7a-74d2-9e10", tipo: "Vehículo a exceso de velocidad", desc: "Auto rojo a alta velocidad", camara: "Francisco I. Madero y Antonio Molina · 2002", dir: "Francisco I. Madero, Centro, Guadalajara", lat: 20.670112, lng: -103.343020, ts: "2026-12-02T20:12:30", thumb: "assets/cam-0501.jpg", estado: "creado", prioridad: "media" },
-    { folio: "SGRT2600008307", emergencia: "01a23757-e9e5-76d1-8f3a", tipo: "Vehículo sospechoso", desc: "Se reporta por analítica", camara: "Av. Alemania y Noruega · 4208", dir: "Av. Alemania, Moderna, Guadalajara", lat: 20.661980, lng: -103.355584, ts: "2026-12-02T09:20:36", thumb: "assets/cam-0603.jpg", estado: "despachado", prioridad: "alta" },
-    { folio: "SGRT2600008284", emergencia: "01a22e6b-e464-739c-a7d2", tipo: "Robo de autopartes o accesorios", desc: "Incidente de prueba", camara: "Los Ángeles y 28 de Enero · 4003", dir: "Calle Los Ángeles, San Juan de Dios, Guadalajara", lat: 20.663172, lng: -103.344920, ts: "2026-11-30T15:45:51", thumb: "assets/cam-0522.jpg", estado: "creado", prioridad: "alta" },
-    { folio: null, emergencia: null, tipo: "Sin clasificar", desc: "El CAD no respondió a tiempo", camara: "Riva Palacio y Valentín Gómez Farías · 2008", dir: "Riva Palacio, Centro, Guadalajara", lat: 20.672163, lng: -103.333238, ts: "2026-11-17T18:13:37", thumb: "assets/monitor-streetview.jpg", estado: "fallido", prioridad: "baja" },
-    { folio: "SGRT2600008101", emergencia: "01a1d5ec-7fa2-7076-c3b9", tipo: "Persona sospechosa", desc: "Merodeo frente a tienda", camara: "Tienda 24 h · Zapopan", dir: "Av. Patria, Zapopan", lat: 20.678210, lng: -103.401150, ts: "2026-11-13T11:20:07", thumb: "assets/cam-lpr-08.jpg", estado: "cerrado", prioridad: "baja" },
-    { folio: "SGRT2600008100", emergencia: "01a1d5e1-0b44-7a10-9d27", tipo: "Cruce indebido", desc: "Cruce fuera de paso peatonal", camara: "Libertad y Colón · 1949", dir: "Libertad y Colón, Americana, Guadalajara", lat: 20.671100, lng: -103.348000, ts: "2026-11-13T11:17:38", thumb: "assets/arco-02.png", estado: "creado", prioridad: "baja" }
+    { folio: "SGRT2600008322", emergencia: "01a239c1-5b02-7f19-a4d3", tipo: "Choque sin lesionados", desc: "Alcance entre dos vehículos", camara: "Calz. Revolución y 28 de Enero · 4007", dir: "Av. Revolución, San Juan de Dios II, Guadalajara", lat: 20.668790, lng: -103.342150, ts: "2026-12-02T20:24:10", thumb: "assets/cam-0501.jpg", estado: "despachado", prioridad: "media", corporaciones: ["Policía Vial"], unidades: true },
+    { folio: "SGRT2600008320", emergencia: "01a239b4-945b-70b8-a2c1", tipo: "Vehículo a exceso de velocidad", desc: "Infracción vial", camara: "Calz. Revolución y 28 de Enero · 4007", dir: "Av. Revolución, San Juan de Dios II, Guadalajara", lat: 20.668786, lng: -103.342179, ts: "2026-12-02T20:21:04", thumb: "assets/cam-0412.png", estado: "despachado", prioridad: "media", corporaciones: ["Policía Vial"] },
+    { folio: "SGRT2600008319", emergencia: "01a239b2-82d5-7737-b0e4", tipo: "Vehículo a exceso de velocidad", desc: "Se detecta infracción vial", camara: "Calz. Revolución y 28 de Enero · 4007", dir: "Av. Revolución, San Juan de Dios II, Guadalajara", lat: 20.668786, lng: -103.342179, ts: "2026-12-02T20:18:48", thumb: "assets/cam-0412.png", estado: "despachado", prioridad: "media", corporaciones: ["Policía Vial", "Guardia Nacional"] },
+    { folio: "SGRT2600008318", emergencia: "01a2399f-1c7a-74d2-9e10", tipo: "Vehículo a exceso de velocidad", desc: "Auto rojo a alta velocidad", camara: "Francisco I. Madero y Antonio Molina · 2002", dir: "Francisco I. Madero, Centro, Guadalajara", lat: 20.670112, lng: -103.343020, ts: "2026-12-02T20:16:30", thumb: "assets/cam-0522.jpg", estado: "despachado", prioridad: "media", corporaciones: ["Policía Vial"] },
+    { folio: "SGRT2600008307", emergencia: "01a23757-e9e5-76d1-8f3a", tipo: "Vehículo sospechoso", desc: "Se reporta por analítica", camara: "Av. Alemania y Noruega · 4208", dir: "Av. Alemania, Moderna, Guadalajara", lat: 20.661980, lng: -103.355584, ts: "2026-12-02T09:20:36", thumb: "assets/cam-0603.jpg", estado: "despachado", prioridad: "alta", corporaciones: ["Policía Municipal"] },
+    { folio: "SGRT2600008284", emergencia: "01a22e6b-e464-739c-a7d2", tipo: "Robo de autopartes o accesorios", desc: "Incidente de prueba", camara: "Los Ángeles y 28 de Enero · 4003", dir: "Calle Los Ángeles, San Juan de Dios, Guadalajara", lat: 20.663172, lng: -103.344920, ts: "2026-11-30T15:45:51", thumb: "assets/cam-0522.jpg", estado: "creado", prioridad: "alta", corporaciones: [] },
+    { folio: null, emergencia: null, tipo: "Sin clasificar", desc: "El CAD no respondió a tiempo", camara: "Riva Palacio y Valentín Gómez Farías · 2008", dir: "Riva Palacio, Centro, Guadalajara", lat: 20.672163, lng: -103.333238, ts: "2026-11-17T18:13:37", thumb: "assets/monitor-streetview.jpg", estado: "fallido", prioridad: "baja", corporaciones: [] },
+    { folio: "SGRT2600008101", emergencia: "01a1d5ec-7fa2-7076-c3b9", tipo: "Persona sospechosa", desc: "Merodeo frente a tienda", camara: "Tienda 24 h · Zapopan", dir: "Av. Patria, Zapopan", lat: 20.678210, lng: -103.401150, ts: "2026-11-13T11:20:07", thumb: "assets/cam-lpr-08.jpg", estado: "cerrado", prioridad: "baja", corporaciones: ["Policía Municipal"] },
+    { folio: "SGRT2600008100", emergencia: "01a1d5e1-0b44-7a10-9d27", tipo: "Cruce indebido", desc: "Cruce fuera de paso peatonal", camara: "Libertad y Colón · 1949", dir: "Libertad y Colón, Americana, Guadalajara", lat: 20.671100, lng: -103.348000, ts: "2026-11-13T11:17:38", thumb: "assets/arco-02.png", estado: "creado", prioridad: "baja", corporaciones: ["Policía Vial"] }
   ];
+  /* Id estable para Listas: los incidentes sin folio CAD también se pueden agrupar */
+  INCIDENTS.forEach(i => { i.id = i.folio || `SV-${i.ts.replace(/\D/g, "")}`; });
+
+  /* Configuración que vive en CAD (aquí, valor ilustrativo) */
+  const CAD_CONFIG = { association_time_range: 24 }; // horas
 
   /* ---------- Persistencia ---------- */
-  function blank() { return { links: {}, log: [] }; }
+  /* Lista de ejemplo para poder demostrar "agregar a una lista existente" */
+  const SEED_LISTS = [
+    { id: "L-1", nombre: "Seguimiento vehículo sospechoso · Moderna", ids: ["SGRT2600008307"], creada: "2026-12-02T09:31:00" }
+  ];
+  function blank() { return { links: {}, log: [], lists: JSON.parse(JSON.stringify(SEED_LISTS)) }; }
   let memory = blank(); // respaldo si localStorage no está disponible
 
   function read() {
+    let s;
     try {
       const raw = localStorage.getItem(KEY);
-      return raw ? JSON.parse(raw) : blank();
-    } catch (e) { return memory; }
+      s = raw ? JSON.parse(raw) : blank();
+    } catch (e) { s = memory; }
+    if (!s.lists) s.lists = blank().lists; // estado guardado por la versión anterior
+    return s;
   }
   function write(state) {
     memory = state;
@@ -113,6 +130,91 @@
     return out.filter(([a, b]) => !(childrenOf(a).includes(b) || childrenOf(b).includes(a)));
   }
 
+  /* ---------- Reglas de asociación de CAD ----------
+     Réplica de findSimilarById / findSimilarByIdWithAssociationRules.
+     Solo se evalúan folios generados desde Saimon Vision (todo INCIDENTS).
+     Devuelve los candidatos válidos con los motivos para mostrarlos. */
+  function cadCandidates(principal) {
+    const base = byFolio(principal);
+    const links = read().links;
+    const busy = f => links[f] || Object.values(links).includes(f);
+    return INCIDENTS.filter(i => {
+      if (!i.folio || i.folio === principal) return false;                 // distinto del propio, con folio
+      if (i.estado !== "despachado") return false;                         // estatus DISPATCHING
+      const min = minutes(base, i);
+      if (min <= 0 || min > CAD_CONFIG.association_time_range * 60) return false; // después del principal y en ventana
+      if (!i.corporaciones.some(c => base.corporaciones.includes(c))) return false; // corporación en común
+      if (links[i.folio] && links[i.folio] !== principal) return false;    // secundario de otra asociación
+      if (childrenOf(i.folio).length) return false;                        // principal de otra asociación
+      return true;
+    }).map(i => ({
+      inc: i,
+      linked: read().links[i.folio] === principal,
+      why: [
+        { label: "Despachando", strong: true },
+        { label: `+${fmtMin(minutes(base, i))} después`, strong: true },
+        { label: i.corporaciones.filter(c => base.corporaciones.includes(c)).join(", "), strong: false }
+      ]
+    })).sort((a, b) => new Date(a.inc.ts) - new Date(b.inc.ts));
+  }
+  const fmtMin = m => m < 60 ? `${m} min` : `${Math.round(m / 60)} h`;
+
+  /* Validación final del lado de CAD (la maqueta simula el rechazo) */
+  function cadReject(folio) {
+    const i = byFolio(folio);
+    return i && i.unidades ? "El folio tiene unidades asignadas (misión activa)" : null;
+  }
+
+  /* ---------- Listas (solo Saimon Vision) ----------
+     Sugerencia: mismo tipo dentro de una ventana de tiempo configurable.
+     Prioridad alta si además coincide la cámara. No toca CAD. */
+  function relatedGroups(windowMin) {
+    const lists = read().lists;
+    const together = (a, b) => lists.some(l => l.ids.includes(a.id) && l.ids.includes(b.id));
+    const byType = {};
+    INCIDENTS.filter(i => i.estado !== "cerrado").forEach(i => { (byType[i.tipo] = byType[i.tipo] || []).push(i); });
+    const groups = [];
+    Object.values(byType).forEach(arr => {
+      arr.sort((a, b) => new Date(a.ts) - new Date(b.ts));
+      let cur = [];
+      arr.forEach(i => {
+        if (cur.length && minutes(cur[0], i) > windowMin) { groups.push(cur); cur = []; }
+        cur.push(i);
+      });
+      groups.push(cur);
+    });
+    return groups
+      .filter(g => g.length > 1 && !g.every(x => g.every(y => x === y || together(x, y))))
+      .map(g => {
+        const cams = {};
+        g.forEach(i => { cams[i.camara] = (cams[i.camara] || 0) + 1; });
+        return g.map(i => ({
+          inc: i,
+          alta: cams[i.camara] > 1,
+          offset: minutes(g[0], i)
+        })).sort((a, b) => (b.alta - a.alta) || (new Date(a.inc.ts) - new Date(b.inc.ts)));
+      })
+      .sort((a, b) => new Date(b[0].inc.ts) - new Date(a[0].inc.ts));
+  }
+
+  const byId = id => INCIDENTS.find(i => i.id === id);
+  const listsOf = id => read().lists.filter(l => l.ids.includes(id));
+
+  /* Agrega `ids` a una lista existente (listId) o crea una nueva (nombre) */
+  function addToList({ listId, nombre }, ids) {
+    const state = read();
+    let list = state.lists.find(l => l.id === listId);
+    if (!list) {
+      list = { id: `L-${Date.now()}`, nombre, ids: [], creada: new Date().toISOString() };
+      state.lists.unshift(list);
+    }
+    const added = ids.filter(id => !list.ids.includes(id));
+    list.ids.push(...added);
+    write(state);
+    emit({ remote: false, list: list.id, ids: added });
+    return { list, added };
+  }
+
   /* ---------- Escritura ---------- */
   /* Deja a `principal` exactamente con `folios` como asociados. Devuelve el diff. */
   function save(principal, folios, { origen, usuario }) {
@@ -149,7 +251,9 @@
 
   window.Asociaciones = {
     incidents: INCIDENTS,
-    byFolio, parentOf, childrenOf, candidates, blocker, duplicates,
+    byFolio, byId, parentOf, childrenOf, candidates, blocker, duplicates,
+    cadCandidates, cadReject, cadConfig: CAD_CONFIG,
+    relatedGroups, lists: () => read().lists, listsOf, addToList,
     log: () => read().log,
     save, reset,
     subscribe: fn => subs.push(fn)
