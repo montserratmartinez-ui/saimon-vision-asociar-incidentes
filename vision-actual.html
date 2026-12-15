@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>CAD · SAIMON</title>
-<meta name="description" content="Saimon Vision con su UI actual: vista CAD con el flujo para asociar incidentes.">
+<meta name="description" content="Saimon Vision con su UI actual: vista CAD con listas de incidentes relacionados.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <!-- Tipografía de Vision en producción: Archivo (UI) + Geist Mono (datos) -->
@@ -100,7 +100,10 @@
     <header class="page-head">
       <h2 class="page-head__title" id="cad-title">CAD</h2>
       <span class="page-head__count mono" id="cad-count">8 de 8 incidentes</span>
-      <span class="sync" id="cad-sync"><svg aria-hidden="true"><use href="#i-sync"/></svg>Sincronizado con CAD</span>
+      <!-- Sin sincronía directa con CAD Saimon: la vista se refresca sola cada 3 min -->
+      <span class="sync" id="refresh" title="Si permaneces en esta vista, se actualiza automáticamente cada 3 minutos">
+        <svg aria-hidden="true"><use href="#i-sync"/></svg><span id="refresh-text">Actualizado 20:21:41 · próxima en 3:00</span>
+      </span>
       <div class="page-head__end">
         <label class="filter">
           <svg aria-hidden="true"><use href="#i-cam"/></svg>
@@ -116,7 +119,8 @@
     </header>
 
     <!-- NUEVO · sugerencia de incidentes relacionados (Listas, solo Vision).
-         Se calcula al entrar a la pestaña CAD y se recalcula cada 5 min. -->
+         Tipo + tiempo + ubicación de la cámara. Se calcula al entrar a la
+         pestaña y con cada actualización automática (3 min). -->
     <aside class="notice" id="rel-banner" hidden aria-live="polite">
       <svg aria-hidden="true"><use href="#i-list"/></svg>
       <div class="notice__text">
@@ -140,96 +144,22 @@
         <thead>
           <tr>
             <th scope="col">Foto</th><th scope="col">Folio CAD</th><th scope="col">Ubicación</th>
-            <th scope="col">Fecha · cámara</th><th scope="col">Estado</th><th scope="col">Tipo · descripción</th>
+            <th scope="col">Fecha · cámara</th><th scope="col">Tipo · descripción</th>
             <th scope="col">Marcado por</th>
-            <th scope="col" class="is-new">Asociación · lista</th>
+            <th scope="col" class="is-new">Lista relacionada</th>
             <th scope="col"><span class="sr-only">Acciones</span></th>
           </tr>
         </thead>
-        <!-- Filas generadas por js/vision-asociar.js desde js/asociaciones.js -->
+        <!-- Filas generadas por js/vision-actual.js desde js/asociaciones.js -->
         <tbody id="cad-rows"></tbody>
       </table>
     </div>
   </main>
 
   <!-- ══════════════════════════════════════════════════════
-       PANEL LATERAL · ASOCIAR INCIDENTES
-       Mismo patrón que "Reportar incidente a CAD": panel a la
-       derecha, etiquetas en mayúsculas, acción principal abajo.
-       ══════════════════════════════════════════════════════ -->
-  <dialog class="drawer" id="assoc" aria-labelledby="assoc-heading">
-    <form method="dialog" class="drawer__frame">
-      <header class="drawer__head">
-        <h2 class="drawer__title" id="assoc-heading">Asociar incidentes</h2>
-        <a class="drawer__link" href="cad-despacho.html" target="cad-despacho">Ver en CAD <svg aria-hidden="true"><use href="#i-out"/></svg></a>
-        <button class="icon-btn" type="button" data-close aria-label="Cerrar"><svg aria-hidden="true"><use href="#i-x"/></svg></button>
-      </header>
-
-      <div class="drawer__body">
-        <!-- Folio principal (misma tarjeta que "Incidente creado") -->
-        <section class="folio-card" aria-label="Folio principal">
-          <p class="label">Folio principal</p>
-          <p class="folio-card__folio mono" id="assoc-folio">SGRT2600008320</p>
-          <p class="folio-card__type" id="assoc-type">VEHICULO A EXCESO DE VELOCIDAD</p>
-          <ul class="folio-card__meta">
-            <li><svg aria-hidden="true"><use href="#i-pin"/></svg><span id="assoc-dir">Av. Revolución…</span></li>
-            <li class="mono" id="assoc-coords">20.668786, -103.342179</li>
-            <li><svg aria-hidden="true"><use href="#i-cam"/></svg><span id="assoc-cam">Cámara</span></li>
-          </ul>
-        </section>
-
-        <!-- Candidatos: solo folios de Vision que cumplen las reglas de CAD -->
-        <section class="field" aria-labelledby="assoc-sim-title">
-          <div class="field__head">
-            <h3 class="label" id="assoc-sim-title">Folios que puedes asociar</h3>
-            <span class="count mono" id="assoc-sim-count">0</span>
-          </div>
-          <details class="rules">
-            <summary>Folios de Saimon Vision que cumplen las reglas de asociación de CAD</summary>
-            <ul>
-              <li>Estatus <span class="mono">DISPATCHING</span> (despachando).</li>
-              <li>Creado después del folio principal y dentro de la ventana configurada en CAD (<span class="mono" id="assoc-range">24 h</span>).</li>
-              <li>Corporación en común con el principal (o la regla de municipio/tipo, si está activa en CAD).</li>
-              <li>No es principal ni secundario de otra asociación.</li>
-              <li>Después aplican la geocerca del principal y el alcance de tu perfil.</li>
-            </ul>
-          </details>
-          <label class="input input--search">
-            <svg aria-hidden="true"><use href="#i-search"/></svg>
-            <span class="sr-only">Buscar por folio, tipo o dirección</span>
-            <input type="search" id="assoc-q" placeholder="Buscar por folio, tipo o dirección">
-          </label>
-          <ul class="assoc-list" id="assoc-sim" aria-label="Folios que puedes asociar"></ul>
-        </section>
-
-        <!-- Agrupar la selección (todavía no se envía a CAD) -->
-        <div class="mover mover--single">
-          <button class="vbtn vbtn--primary mover__add" type="button" id="assoc-add" disabled><svg aria-hidden="true"><use href="#i-down"/></svg>Agregar a la asociación</button>
-        </div>
-
-        <!-- Asociados: contenedor azul para distinguir lo ya vinculado -->
-        <section class="field field--linked" aria-labelledby="assoc-on-title">
-          <div class="field__head">
-            <svg class="field__icon" aria-hidden="true"><use href="#i-link"/></svg>
-            <h3 class="label" id="assoc-on-title">Asociados a este folio</h3>
-            <span class="count mono" id="assoc-on-count">0</span>
-          </div>
-          <ul class="assoc-list assoc-list--on" id="assoc-on" aria-label="Incidentes asociados"></ul>
-          <p class="field__note">Para desasociar un folio, hazlo desde CAD Saimon.</p>
-        </section>
-      </div>
-
-      <footer class="drawer__foot">
-        <p class="drawer__note" id="assoc-diff">Selecciona folios y pulsa Agregar a la asociación.</p>
-        <button class="vbtn vbtn--primary vbtn--block" type="button" id="assoc-save" disabled><svg aria-hidden="true"><use href="#i-link"/></svg><span>Asociar</span></button>
-        <button class="vbtn vbtn--ghost vbtn--block" type="button" data-close>Cancelar</button>
-      </footer>
-    </form>
-  </dialog>
-
-  <!-- ══════════════════════════════════════════════════════
        PANEL LATERAL · AGREGAR A LISTA (solo Saimon Vision)
-       Agrupa incidentes relacionados sin crear asociación en CAD.
+       Mismo patrón que "Reportar incidente a CAD". Agrupa incidentes
+       relacionados; no crea ni modifica nada en CAD Saimon.
        ══════════════════════════════════════════════════════ -->
   <dialog class="drawer" id="lista" aria-labelledby="lista-heading">
     <form method="dialog" class="drawer__frame">
@@ -239,11 +169,11 @@
       </header>
 
       <div class="drawer__body">
-        <p class="hint"><svg aria-hidden="true"><use href="#i-list"/></svg>Las listas agrupan incidentes relacionados dentro de Saimon Vision. No crean ni modifican asociaciones en CAD.</p>
+        <p class="hint"><svg aria-hidden="true"><use href="#i-list"/></svg>Las listas agrupan incidentes relacionados dentro de Saimon Vision. No se envían a CAD Saimon.</p>
 
         <section class="field" aria-labelledby="lista-inc-title">
           <div class="field__head">
-            <h3 class="label" id="lista-inc-title">Incidentes</h3>
+            <h3 class="label" id="lista-inc-title">Incidentes a agregar</h3>
             <span class="count mono" id="lista-inc-count">0</span>
           </div>
           <p class="field__sub" id="lista-inc-why"></p>
@@ -267,6 +197,41 @@
         <p class="drawer__note" id="lista-diff">Elige incidentes y una lista.</p>
         <button class="vbtn vbtn--primary vbtn--block" type="button" id="lista-save" disabled><svg aria-hidden="true"><use href="#i-list"/></svg>Agregar a la lista</button>
         <button class="vbtn vbtn--ghost vbtn--block" type="button" data-close>Cancelar</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <!-- ══════════════════════════════════════════════════════
+       PANEL LATERAL · VER LISTA
+       Muestra los incidentes de una lista y permite quitarlos.
+       ══════════════════════════════════════════════════════ -->
+  <dialog class="drawer" id="ver-lista" aria-labelledby="ver-heading">
+    <form method="dialog" class="drawer__frame">
+      <header class="drawer__head">
+        <h2 class="drawer__title" id="ver-heading">Lista relacionada</h2>
+        <button class="icon-btn" type="button" data-close aria-label="Cerrar"><svg aria-hidden="true"><use href="#i-x"/></svg></button>
+      </header>
+
+      <div class="drawer__body">
+        <section class="folio-card" aria-label="Lista">
+          <p class="label">Lista</p>
+          <p class="folio-card__name" id="ver-name">Nombre</p>
+          <p class="folio-card__meta-line" id="ver-meta">3 incidentes · creada 20:21</p>
+        </section>
+
+        <section class="field field--linked" aria-labelledby="ver-inc-title">
+          <div class="field__head">
+            <svg class="field__icon" aria-hidden="true"><use href="#i-list"/></svg>
+            <h3 class="label" id="ver-inc-title">Incidentes en la lista</h3>
+            <span class="count mono" id="ver-count">0</span>
+          </div>
+          <ul class="assoc-list assoc-list--on" id="ver-inc" aria-label="Incidentes en la lista"></ul>
+        </section>
+      </div>
+
+      <footer class="drawer__foot">
+        <button class="vbtn vbtn--primary vbtn--block" type="button" id="ver-add"><svg aria-hidden="true"><use href="#i-plus"/></svg>Agregar relacionados</button>
+        <button class="vbtn vbtn--ghost vbtn--block" type="button" data-close>Cerrar</button>
       </footer>
     </form>
   </dialog>

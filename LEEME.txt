@@ -1,25 +1,21 @@
-Saimon Vision · Asociar incidentes y Listas (maqueta, UI actual de Vision)
-Versión 2 · acuerdos del 14 y 15 de diciembre de 2026 (sustituye a INNOVA-183091)
+Saimon Vision · Listas de incidentes relacionados (maqueta, UI actual de Vision)
+Versión 3 · sustituye la propuesta de asociar incidentes con CAD (INNOVA-183091)
 
 Qué muestra
-1. Asociar (se refleja en CAD Saimon)
-   - Solo se proponen folios generados desde Saimon Vision que cumplen las reglas
-     de asociación de CAD (DISPATCHING, creado después del principal y dentro de la
-     ventana de CAD, corporación en común, sin otra asociación).
-   - "Agregar a la asociación" agrupa; "Asociar" envía a CAD (~2–3 s).
-   - No hay desasociar: se hace desde CAD Saimon.
-   - Ejemplo de rechazo de CAD: SGRT2600008322 tiene unidades asignadas.
-2. Listas (solo Saimon Vision, no tocan CAD)
-   - Aviso de incidentes relacionados: mismo tipo dentro de una ventana
-     configurable (5 min por defecto); prioridad alta si coincide la cámara.
-   - "Revisar" permite crear una lista nueva o agregar a una existente.
-   - El ícono de lista de cada fila agrega un incidente manualmente.
+- Vista CAD sin estados de CAD (no hay sincronización directa con CAD Saimon).
+- Actualización automática cada 3 min si permaneces en la vista.
+- Aviso de incidentes relacionados: mismo tipo, dentro de una ventana de tiempo
+  configurable (5 min por defecto) y por ubicación de la cámara.
+  Prioridad: misma cámara > cámara cercana (<= 1 km) > otra zona.
+- "Agregar a lista": a una lista existente o a una nueva. Desde una fila se
+  sugieren los relacionados de ese incidente.
+- Clic en el nombre de la lista (columna Lista relacionada): ver la lista y
+  "Quitar de la lista".
+- Las listas son solo de Saimon Vision: no se envían a CAD Saimon.
 
 Cómo verla
 - Abrir vision-actual.html con un servidor HTTP (Live Server en VS Code, o
   "python -m http.server" en esta carpeta y abrir http://localhost:8000/vision-actual.html).
 - Para reiniciar la demo: agregar ?reset a la dirección (vision-actual.html?reset).
-- cad-despacho.html es un espejo de solo lectura para ver la asociación reflejada
-  (enlace "Ver en CAD"). Su estilo no es el de CAD Saimon.
 
 Datos, folios, direcciones e imágenes son ilustrativos.

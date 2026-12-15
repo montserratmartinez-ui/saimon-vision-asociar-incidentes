@@ -459,6 +459,22 @@ html:not([data-theme="light"]) .topbar__logo--light{display:none}
 .list-opt__meta{font-size:var(--vs-text-2xs);color:rgb(var(--sv-lo))}
 .list-opt--new .input{height:2rem}
 
+/* v3 · Listas relacionadas */
+.table__list{
+  border:0;background:none;padding:0;cursor:pointer;text-align:left;
+  border-bottom:1px dashed rgb(var(--sv-accent) / .5);
+}
+.table__list:first-child{margin-top:0}
+.table__list:hover{color:rgb(var(--sv-hi));border-bottom-color:rgb(var(--sv-accent))}
+.table tr.is-listed td:first-child{box-shadow:inset 3px 0 0 rgb(var(--sv-accent))}
+.table__folio--none{color:rgb(var(--sv-mid))}
+.tag--mid{border-color:rgb(var(--sv-accent) / .5);color:rgb(var(--sv-accent-soft));background:rgb(var(--sv-accent) / .1)}
+.btn--danger{border-color:rgb(var(--sv-crit) / .6);color:rgb(var(--sv-crit-text))}
+.btn--danger:hover:not(:disabled){background:rgb(var(--sv-crit));border-color:rgb(var(--sv-crit));color:#fff}
+.linked .btn--danger{align-self:center}
+.folio-card__name{font-size:var(--vs-text-lg);font-weight:700}
+.folio-card__meta-line{font-size:var(--vs-text-xs);color:rgb(var(--sv-mid))}
+
 /* Avisos: error de CAD y lista */
 .toast--error{border-left-color:rgb(var(--sv-crit))}
 .toast--error .toast__icon{color:rgb(var(--sv-crit-text))}

@@ -166,13 +166,42 @@
   }
 
   /* ---------- Listas (solo Saimon Vision) ----------
-     Sugerencia: mismo tipo dentro de una ventana de tiempo configurable.
-     Prioridad alta si además coincide la cámara. No toca CAD. */
+     Sugerencia por TIPO + TIEMPO (ventana configurable) + UBICACIÓN de la cámara.
+     Prioridad: alta = misma cámara · media = cámara cercana (≤ NEAR_M) · baja = otra zona.
+     No toca CAD. */
+  const NEAR_M = 1000;
+  function priorityOf(base, other) {
+    if (other.camara === base.camara) return { level: "alta", label: "Misma cámara" };
+    const d = meters(base, other);
+    if (d <= NEAR_M) return { level: "media", label: `Cámara cercana · ${d} m` };
+    return { level: "baja", label: `Otra zona · ${(d / 1000).toFixed(1)} km` };
+  }
+  const RANK = { alta: 0, media: 1, baja: 2 };
+
+  /* Relacionados con un incidente concreto (al abrir "Agregar a lista" desde su fila) */
+  function relatedTo(id, windowMin) {
+    const base = byId(id);
+    return INCIDENTS
+      .filter(i => i.id !== id && i.tipo === base.tipo && Math.abs(minutes(base, i)) <= windowMin)
+      .map(i => ({ inc: i, prio: priorityOf(base, i), offset: minutes(base, i) }))
+      .sort((a, b) => RANK[a.prio.level] - RANK[b.prio.level] || Math.abs(a.offset) - Math.abs(b.offset));
+  }
+
+  /* Grupos para el aviso: mismo tipo dentro de la ventana; la prioridad de cada
+     incidente es la mejor que tenga contra otro del grupo. */
   function relatedGroups(windowMin) {
+    const groups = rawGroups(windowMin);
+    return groups.map(g => g.map(i => {
+      const best = g.filter(o => o !== i).map(o => priorityOf(i, o)).sort((a, b) => RANK[a.level] - RANK[b.level])[0];
+      return { inc: i, prio: best, offset: minutes(g[0], i) };
+    }).sort((a, b) => RANK[a.prio.level] - RANK[b.prio.level] || new Date(a.inc.ts) - new Date(b.inc.ts)));
+  }
+
+  function rawGroups(windowMin) {
     const lists = read().lists;
     const together = (a, b) => lists.some(l => l.ids.includes(a.id) && l.ids.includes(b.id));
     const byType = {};
-    INCIDENTS.filter(i => i.estado !== "cerrado").forEach(i => { (byType[i.tipo] = byType[i.tipo] || []).push(i); });
+    INCIDENTS.forEach(i => { (byType[i.tipo] = byType[i.tipo] || []).push(i); });
     const groups = [];
     Object.values(byType).forEach(arr => {
       arr.sort((a, b) => new Date(a.ts) - new Date(b.ts));
@@ -185,27 +214,18 @@
     });
     return groups
       .filter(g => g.length > 1 && !g.every(x => g.every(y => x === y || together(x, y))))
-      .map(g => {
-        const cams = {};
-        g.forEach(i => { cams[i.camara] = (cams[i.camara] || 0) + 1; });
-        return g.map(i => ({
-          inc: i,
-          alta: cams[i.camara] > 1,
-          offset: minutes(g[0], i)
-        })).sort((a, b) => (b.alta - a.alta) || (new Date(a.inc.ts) - new Date(b.inc.ts)));
-      })
-      .sort((a, b) => new Date(b[0].inc.ts) - new Date(a[0].inc.ts));
+      .sort((a, b) => new Date(b[0].ts) - new Date(a[0].ts));
   }
 
   const byId = id => INCIDENTS.find(i => i.id === id);
   const listsOf = id => read().lists.filter(l => l.ids.includes(id));
 
   /* Agrega `ids` a una lista existente (listId) o crea una nueva (nombre) */
-  function addToList({ listId, nombre }, ids) {
+  function addToList({ listId, nombre, creada }, ids) {
     const state = read();
     let list = state.lists.find(l => l.id === listId);
     if (!list) {
-      list = { id: `L-${Date.now()}`, nombre, ids: [], creada: new Date().toISOString() };
+      list = { id: `L-${Date.now()}`, nombre, ids: [], creada: (creada || new Date()).toISOString() };
       state.lists.unshift(list);
     }
     const added = ids.filter(id => !list.ids.includes(id));
@@ -213,6 +233,17 @@
     write(state);
     emit({ remote: false, list: list.id, ids: added });
     return { list, added };
+  }
+
+  /* Quita un incidente de una lista (la lista se conserva aunque quede vacía) */
+  function removeFromList(listId, id) {
+    const state = read();
+    const list = state.lists.find(l => l.id === listId);
+    if (!list) return null;
+    list.ids = list.ids.filter(x => x !== id);
+    write(state);
+    emit({ remote: false, list: listId, removed: [id] });
+    return list;
   }
 
   /* ---------- Escritura ---------- */
@@ -253,7 +284,8 @@
     incidents: INCIDENTS,
     byFolio, byId, parentOf, childrenOf, candidates, blocker, duplicates,
     cadCandidates, cadReject, cadConfig: CAD_CONFIG,
-    relatedGroups, lists: () => read().lists, listsOf, addToList,
+    relatedGroups, relatedTo, nearMeters: NEAR_M,
+    lists: () => read().lists, listsOf, addToList, removeFromList,
     log: () => read().log,
     save, reset,
     subscribe: fn => subs.push(fn)
