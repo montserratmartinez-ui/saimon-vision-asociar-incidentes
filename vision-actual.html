@@ -136,7 +136,7 @@
           <option value="30">30 min</option>
         </select>
       </label>
-      <button class="vbtn vbtn--primary vbtn--sm" type="button" id="rel-review">Revisar</button>
+      <button class="vbtn vbtn--primary vbtn--sm" type="button" id="rel-review">Relacionar en lista</button>
     </aside>
 
     <div class="table-wrap">
@@ -157,14 +157,14 @@
   </main>
 
   <!-- ══════════════════════════════════════════════════════
-       PANEL LATERAL · AGREGAR A LISTA (solo Saimon Vision)
+       PANEL LATERAL · RELACIONAR EN LISTA (solo Saimon Vision)
        Mismo patrón que "Reportar incidente a CAD". Agrupa incidentes
        relacionados; no crea ni modifica nada en CAD Saimon.
        ══════════════════════════════════════════════════════ -->
   <dialog class="drawer" id="lista" aria-labelledby="lista-heading">
     <form method="dialog" class="drawer__frame">
       <header class="drawer__head">
-        <h2 class="drawer__title" id="lista-heading">Agregar a lista</h2>
+        <h2 class="drawer__title" id="lista-heading">Relacionar en lista</h2>
         <button class="icon-btn" type="button" data-close aria-label="Cerrar"><svg aria-hidden="true"><use href="#i-x"/></svg></button>
       </header>
 
@@ -173,11 +173,16 @@
 
         <section class="field" aria-labelledby="lista-inc-title">
           <div class="field__head">
-            <h3 class="label" id="lista-inc-title">Incidentes a agregar</h3>
+            <h3 class="label" id="lista-inc-title">Incidentes a relacionar</h3>
             <span class="count mono" id="lista-inc-count">0</span>
           </div>
           <p class="field__sub" id="lista-inc-why"></p>
-          <ul class="assoc-list" id="lista-inc" aria-label="Incidentes a agregar"></ul>
+          <label class="input input--search">
+            <svg aria-hidden="true"><use href="#i-search"/></svg>
+            <span class="sr-only">Buscar por folio, tipo o cámara</span>
+            <input type="search" id="lista-q" placeholder="Buscar por folio, tipo o cámara">
+          </label>
+          <ul class="assoc-list" id="lista-inc" aria-label="Incidentes a relacionar"></ul>
         </section>
 
         <fieldset class="field list-pick">
@@ -230,7 +235,7 @@
       </div>
 
       <footer class="drawer__foot">
-        <button class="vbtn vbtn--primary vbtn--block" type="button" id="ver-add"><svg aria-hidden="true"><use href="#i-plus"/></svg>Agregar relacionados</button>
+        <button class="vbtn vbtn--primary vbtn--block" type="button" id="ver-add"><svg aria-hidden="true"><use href="#i-plus"/></svg>Agregar incidentes</button>
         <button class="vbtn vbtn--ghost vbtn--block" type="button" data-close>Cerrar</button>
       </footer>
     </form>

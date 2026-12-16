@@ -7,7 +7,8 @@ Qué muestra
 - Aviso de incidentes relacionados: mismo tipo, dentro de una ventana de tiempo
   configurable (5 min por defecto) y por ubicación de la cámara.
   Prioridad: misma cámara > cámara cercana (<= 1 km) > otra zona.
-- "Agregar a lista": a una lista existente o a una nueva. Desde una fila se
+- "Relacionar en lista": a una lista existente o a una nueva. Se ven todos los
+  incidentes (sugeridos primero) con buscador. Desde una fila se
   sugieren los relacionados de ese incidente.
 - Clic en el nombre de la lista (columna Lista relacionada): ver la lista y
   "Quitar de la lista".

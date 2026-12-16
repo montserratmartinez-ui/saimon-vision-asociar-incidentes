@@ -475,6 +475,13 @@ html:not([data-theme="light"]) .topbar__logo--light{display:none}
 .folio-card__name{font-size:var(--vs-text-lg);font-weight:700}
 .folio-card__meta-line{font-size:var(--vs-text-xs);color:rgb(var(--sv-mid))}
 
+/* Encabezado de grupo dentro de la lista de incidentes (Sugeridos / Todos) */
+.assoc-group{
+  display:flex;align-items:center;gap:.5rem;margin-top:.25rem;
+  font-size:var(--vs-text-2xs);font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:rgb(var(--sv-lo));
+}
+.assoc-group:first-child{margin-top:0}
+
 /* Avisos: error de CAD y lista */
 .toast--error{border-left-color:rgb(var(--sv-crit))}
 .toast--error .toast__icon{color:rgb(var(--sv-crit-text))}

@@ -9,7 +9,7 @@
    - Sugerencia de relacionados: mismo TIPO, dentro de una VENTANA DE
      TIEMPO configurable y por UBICACIÓN de la cámara.
      Prioridad: misma cámara > cámara cercana > otra zona.
-   - "Agregar a lista": a una lista existente o a una nueva.
+   - "Relacionar en lista": a una lista existente o a una nueva; se ven todos los incidentes (sugeridos primero).
    - "Ver lista": consulta sus incidentes y permite quitarlos.
    ============================================================ */
 (function () {
@@ -58,7 +58,7 @@
         <td><p class="table__type">${inc.tipo}</p><p class="table__cam">${inc.folio ? inc.desc : "sin descripción"}</p></td>
         <td class="table__by">svision</td>
         <td>${listCell(inc)}</td>
-        <td class="table__actions"><button class="btn btn--ghost btn--sm" type="button" data-add="${inc.id}">${icon("i-list")}Agregar a lista</button></td>
+        <td class="table__actions"><button class="btn btn--ghost btn--sm" type="button" data-add="${inc.id}">${icon("i-list")}Relacionar en lista</button></td>
       </tr>`).join("");
     $("cad-count").textContent = `${A.incidents.length} de ${A.incidents.length} incidentes`;
   }
@@ -144,15 +144,25 @@
     const related = A.relatedTo(id, windowMin);
     openAdd([{ inc: base, checked: true, base: true }, ...related.map(r => ({ ...r, checked: false }))], {
       why: related.length
-        ? `Relacionados sugeridos: mismo tipo en ±${windowMin} min. Primero la misma cámara, luego cámaras cercanas.`
-        : `Sin incidentes relacionados en ±${windowMin} min.`
+        ? `Sugeridos: mismo tipo en ±${windowMin} min, primero la misma cámara y luego cámaras cercanas. Abajo están todos los incidentes.`
+        : `Sin sugeridos en ±${windowMin} min. Abajo están todos los incidentes.`
     });
   }
 
   function openAdd(list, context = {}) {
-    items = list;
+    /* Se ven todos los incidentes: primero los sugeridos (con prioridad) y
+       después el resto, sin preseleccionar. Desde una lista se omiten los
+       que ya están en ella. */
+    const shown = new Set(list.map(x => x.inc.id));
+    const inTarget = (A.lists().find(l => l.id === context.target) || { ids: [] }).ids;
+    const others = A.incidents
+      .filter(i => !shown.has(i.id) && !inTarget.includes(i.id))
+      .sort((a, b) => new Date(b.ts) - new Date(a.ts))
+      .map(i => ({ inc: i, checked: false, other: true }));
+    items = [...list, ...others];
     sel = new Set(list.filter(x => x.checked).map(x => x.inc.id));
     ctx = context;
+    $("lista-q").value = "";
     const chosen = list.filter(x => x.checked).map(x => x.inc);
     const first = (chosen.length ? chosen : list.map(x => x.inc)).sort((a, b) => new Date(a.ts) - new Date(b.ts))[0];
     $("lista-name").value = `${first.tipo} · ${when(first.ts).slice(-8, -3)}`;
@@ -188,7 +198,7 @@
     const lists = A.lists();
     /* Lista propuesta: la indicada, o la que ya tenga alguno de estos
        incidentes; si ninguno está en una lista, crear una nueva. */
-    const holder = lists.find(l => items.some(x => l.ids.includes(x.inc.id)));
+    const holder = lists.find(l => items.some(x => !x.other && l.ids.includes(x.inc.id)));
     const target = ctx.target || (holder ? holder.id : "__new");
     $("lista-options").innerHTML = lists.map(l => `
       <label class="list-opt">
@@ -204,8 +214,15 @@
   const chosenList = () => (dAdd.querySelector('input[name="lista"]:checked') || {}).value;
 
   function renderAdd() {
-    $("lista-inc").innerHTML = items.length ? items.map(addItem).join("")
-      : `<li class="assoc-empty">${icon("i-search")}<p>No hay incidentes relacionados para agregar</p></li>`;
+    const q = $("lista-q").value.trim().toLowerCase();
+    const match = x => !q || [x.inc.folio || "sin folio", x.inc.tipo, x.inc.camara, x.inc.desc].join(" ").toLowerCase().includes(q);
+    const suggested = items.filter(x => !x.other && match(x));
+    const rest = items.filter(x => x.other && match(x));
+    const head = (txt, n) => `<li class="assoc-group" role="presentation">${txt}<span class="count mono">${n}</span></li>`;
+    $("lista-inc").innerHTML = (suggested.length || rest.length)
+      ? (suggested.length ? head("Sugeridos", suggested.length) + suggested.map(addItem).join("") : "")
+        + (rest.length ? head("Todos los incidentes", rest.length) + rest.map(addItem).join("") : "")
+      : `<li class="assoc-empty">${icon("i-search")}<p>${q ? "Sin coincidencias para la búsqueda" : "No hay incidentes para relacionar"}</p></li>`;
     $("lista-inc-count").textContent = sel.size;
     const target = chosenList();
     const isNew = target === "__new";
@@ -228,6 +245,7 @@
   dAdd.addEventListener("change", renderAdd);
   $("lista-name").addEventListener("focus", () => { dAdd.querySelector('input[value="__new"]').checked = true; renderAdd(); });
   $("lista-name").addEventListener("input", renderAdd);
+  $("lista-q").addEventListener("input", renderAdd);
 
   $("lista-save").addEventListener("click", () => {
     const target = chosenList();
